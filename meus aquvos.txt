@@ -1,0 +1,202 @@
+package com.ipad.garena
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            App()
+        }
+    }
+}
+
+/* ===================== APP PRINCIPAL ===================== */
+
+@Composable
+fun App() {
+    var tela by remember { mutableStateOf("login") }
+
+    when (tela) {
+
+        "login" -> LoginScreen(
+            onLoginSucesso = { tela = "menu" }
+        )
+
+        "menu" -> MenuScreen(
+            abrirPainel = { tela = "painel" },
+            sair = { tela = "login" }
+        )
+
+        "painel" -> PainelScreen(
+            voltar = { tela = "menu" }
+        )
+    }
+}
+
+/* ===================== LOGIN ===================== */
+
+@Composable
+fun LoginScreen(onLoginSucesso: () -> Unit) {
+
+    var user by remember { mutableStateOf("") }
+    var pass by remember { mutableStateOf("") }
+    var erro by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.Center
+    ) {
+
+        Text("🔐 LOGIN - ipad_garena")
+
+        Spacer(Modifier.height(10.dp))
+
+        TextField(
+            value = user,
+            onValueChange = { user = it },
+            label = { Text("Usuário") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(Modifier.height(10.dp))
+
+        TextField(
+            value = pass,
+            onValueChange = { pass = it },
+            label = { Text("Senha") },
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        if (erro) {
+            Spacer(Modifier.height(10.dp))
+            Text("❌ Usuário ou senha inválidos")
+        }
+
+        Spacer(Modifier.height(20.dp))
+
+        Button(
+            onClick = {
+                if (user == "cruzz" && pass == "777") {
+                    erro = false
+                    onLoginSucesso()
+                } else {
+                    erro = true
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Entrar")
+        }
+    }
+}
+
+/* ===================== MENU ===================== */
+
+@Composable
+fun MenuScreen(
+    abrirPainel: () -> Unit,
+    sair: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.Center
+    ) {
+
+        Text("📱 MENU - ipad_garena")
+
+        Spacer(Modifier.height(20.dp))
+
+        Button(
+            onClick = abrirPainel,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Abrir Painel")
+        }
+
+        Spacer(Modifier.height(10.dp))
+
+        Button(
+            onClick = sair,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Sair")
+        }
+    }
+}
+
+/* ===================== PAINEL ===================== */
+
+@Composable
+fun PainelScreen(voltar: () -> Unit) {
+
+    var vida by remember { mutableStateOf(100) }
+    var dinheiro by remember { mutableStateOf(0) }
+    var skin by remember { mutableStateOf("Padrão") }
+
+    Column(
+        modifier = Modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.Center
+    ) {
+
+        Text("❤️ Vida: $vida")
+        Text("💰 Dinheiro: $dinheiro")
+        Text("🎨 Skin: $skin")
+
+        Spacer(Modifier.height(20.dp))
+
+        Button(
+            onClick = { vida = (vida - 10).coerceAtLeast(0) },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Levar dano")
+        }
+
+        Spacer(Modifier.height(10.dp))
+
+        Button(
+            onClick = { dinheiro += 50 },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Ganhar dinheiro")
+        }
+
+        Spacer(Modifier.height(10.dp))
+
+        Button(
+            onClick = { skin = "Esportiva" },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Mudar skin")
+        }
+
+        Spacer(Modifier.height(10.dp))
+
+        Button(
+            onClick = {
+                vida = 100
+                dinheiro = 0
+                skin = "Padrão"
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Reset")
+        }
+
+        Spacer(Modifier.height(20.dp))
+
+        Button(
+            onClick = voltar,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Voltar")
+        }
+    }
+}
